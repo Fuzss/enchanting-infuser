@@ -3,7 +3,6 @@ package fuzs.enchantinginfuser.common.client.gui.components;
 import fuzs.enchantinginfuser.common.client.gui.screens.inventory.InfuserScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
@@ -27,7 +26,7 @@ public class InfuserRepairButton extends InfuserMenuButton {
     }
 
     @Override
-    List<FormattedText> getCustomLines(ItemStack itemStack, ItemEnchantments itemEnchantments) {
+    List<Component> getCustomLines(ItemStack itemStack, ItemEnchantments itemEnchantments) {
         Component changeComponent = Component.translatable(KEY_TOOLTIP_CHANGE,
                 itemStack.getMaxDamage() - itemStack.getDamageValue(),
                 itemStack.getMaxDamage());

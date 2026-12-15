@@ -1,7 +1,7 @@
 package fuzs.enchantinginfuser.common.client.gui.components;
 
 import fuzs.enchantinginfuser.common.EnchantingInfuser;
-import fuzs.puzzleslib.common.api.client.gui.v2.tooltip.TooltipBuilder;
+import fuzs.puzzleslib.common.api.client.gui.v3.tooltip.TooltipBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -11,7 +11,6 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
@@ -44,8 +43,8 @@ public abstract class InfuserMenuButton extends ImageButton {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        super.extractContents(guiGraphics);
         this.renderLabel(guiGraphics);
     }
 
@@ -79,15 +78,15 @@ public abstract class InfuserMenuButton extends ImageButton {
     abstract String getStringValue(int value);
 
     public void refreshTooltip(ItemStack itemStack, ItemEnchantments itemEnchantments, int value, boolean mayApply) {
-        List<FormattedText> tooltipLines = this.getTooltipLines(itemStack, itemEnchantments, value, mayApply);
-        TooltipBuilder.create().addLines(tooltipLines).build(this);
+        List<Component> tooltipLines = this.getTooltipLines(itemStack, itemEnchantments, value, mayApply);
+        TooltipBuilder.create().messages(tooltipLines).splitLines(false).build(this);
     }
 
-    private List<FormattedText> getTooltipLines(ItemStack itemStack, ItemEnchantments itemEnchantments, int value, boolean mayApply) {
+    private List<Component> getTooltipLines(ItemStack itemStack, ItemEnchantments itemEnchantments, int value, boolean mayApply) {
         if (!mayApply && value == 0) {
             return Collections.emptyList();
         } else {
-            List<FormattedText> lines = new ArrayList<>();
+            List<Component> lines = new ArrayList<>();
             if (mayApply) {
                 lines.add(this.getNameComponent(itemStack, itemEnchantments));
                 lines.addAll(this.getCustomLines(itemStack, itemEnchantments));
@@ -117,7 +116,7 @@ public abstract class InfuserMenuButton extends ImageButton {
         return itemStack.getRarity();
     }
 
-    abstract List<FormattedText> getCustomLines(ItemStack itemStack, ItemEnchantments itemEnchantments);
+    abstract List<Component> getCustomLines(ItemStack itemStack, ItemEnchantments itemEnchantments);
 
     @Nullable Component getLevelsComponent(int value, boolean mayApply) {
         if (mayApply) {

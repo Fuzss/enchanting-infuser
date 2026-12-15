@@ -6,11 +6,11 @@ import fuzs.enchantinginfuser.common.world.level.block.InfuserBlock;
 import fuzs.enchantinginfuser.common.world.level.block.InfuserType;
 import fuzs.puzzleslib.common.api.block.v1.entity.BlockEntityHelper;
 import fuzs.puzzleslib.common.api.block.v1.entity.TickingBlockEntity;
-import fuzs.puzzleslib.common.api.container.v1.ListBackedContainer;
+import fuzs.puzzleslib.common.api.container.v1.ContainerTemplate;
 import fuzs.puzzleslib.common.api.container.v1.MenuProviderWithData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -36,7 +36,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-public class InfuserBlockEntity extends EnchantingTableBlockEntity implements WorldlyContainer, TickingBlockEntity, ListBackedContainer, MenuProviderWithData<InfuserType> {
+public class InfuserBlockEntity extends EnchantingTableBlockEntity implements WorldlyContainer, TickingBlockEntity, ContainerTemplate, MenuProviderWithData<InfuserType> {
     private final NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
     private LockCode lockKey = LockCode.NO_LOCK;
 
@@ -67,7 +67,7 @@ public class InfuserBlockEntity extends EnchantingTableBlockEntity implements Wo
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return this.saveWithoutMetadata(registries);
     }
 
@@ -79,9 +79,33 @@ public class InfuserBlockEntity extends EnchantingTableBlockEntity implements Wo
         }
     }
 
-    @Override
     public NonNullList<ItemStack> getContainerItems() {
         return this.items;
+    }
+
+    @Override
+    public int getContainerSize() {
+        return this.items.size();
+    }
+
+    @Override
+    public ItemStack getContainerItem(int slot) {
+        return this.items.get(slot);
+    }
+
+    @Override
+    public ItemStack removeContainerItem(int slot, int amount) {
+        return ContainerHelper.removeItem(this.items, slot, amount);
+    }
+
+    @Override
+    public ItemStack removeContainerItemNoUpdate(int slot) {
+        return ContainerHelper.takeItem(this.items, slot);
+    }
+
+    @Override
+    public void setContainerItem(int slot, ItemStack itemStack) {
+        this.items.set(slot, itemStack);
     }
 
     @Override

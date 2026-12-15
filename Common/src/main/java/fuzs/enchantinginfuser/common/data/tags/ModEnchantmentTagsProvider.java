@@ -1,6 +1,6 @@
 package fuzs.enchantinginfuser.common.data.tags;
 
-import fuzs.enchantinginfuser.common.init.ModRegistry;
+import fuzs.enchantinginfuser.common.init.ModTags;
 import fuzs.puzzleslib.common.api.data.v3.core.DataProviderContext;
 import fuzs.puzzleslib.common.api.data.v3.tags.AbstractTagsProvider;
 import net.minecraft.core.HolderLookup;
@@ -16,8 +16,8 @@ public class ModEnchantmentTagsProvider extends AbstractTagsProvider<Enchantment
 
     @Override
     public void addTags(HolderLookup.Provider provider) {
-        this.tag(ModRegistry.IN_ENCHANTING_INFUSER_ENCHANTMENT_TAG).addTag(EnchantmentTags.IN_ENCHANTING_TABLE);
-        this.tag(ModRegistry.IN_ADVANCED_ENCHANTING_INFUSER_ENCHANTMENT_TAG)
+        this.tag(ModTags.Enchantments.IN_ENCHANTING_INFUSER_ENCHANTMENT_TAG).addTag(EnchantmentTags.IN_ENCHANTING_TABLE);
+        this.tag(ModTags.Enchantments.IN_ADVANCED_ENCHANTING_INFUSER_ENCHANTMENT_TAG)
                 .addTag(EnchantmentTags.IN_ENCHANTING_TABLE);
     }
 }

@@ -3,13 +3,13 @@ package fuzs.enchantinginfuser.common.client.gui.components;
 import fuzs.enchantinginfuser.common.EnchantingInfuser;
 import fuzs.enchantinginfuser.common.client.gui.screens.inventory.InfuserScreen;
 import fuzs.enchantinginfuser.common.client.gui.screens.inventory.LevelBasedEntry;
-import fuzs.puzzleslib.common.api.client.gui.v2.tooltip.TooltipBuilder;
+import fuzs.puzzleslib.common.api.client.gui.v3.tooltip.TooltipBuilder;
 import fuzs.puzzleslib.common.api.util.v1.CommonHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -28,7 +28,7 @@ public abstract class LevelBasedOperationButton extends ImageButton {
         this.active = this.getActiveValue(levelBasedEntry);
         if (this.isPowerLevelSufficient(levelBasedEntry)) {
             this.isPowerTooLow = true;
-            TooltipBuilder.create(levelBasedEntry.getWeakPowerTooltip(component)).splitLines().build(this);
+            TooltipBuilder.create().messages(levelBasedEntry.getWeakPowerTooltip(component)).splitLines(175).build(this);
         } else {
             this.isPowerTooLow = false;
         }
@@ -41,26 +41,26 @@ public abstract class LevelBasedOperationButton extends ImageButton {
     protected abstract boolean isPowerLevelSufficient(LevelBasedEntry<?> levelBasedEntry);
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         if (this.isActive() && CommonHelper.hasShiftDown()) {
-            Identifier identifier = this.sprites.get(true, this.isHoveredOrFocused());
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+            Identifier identifier = this.sprites.get(true, this.isHighlighted());
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED,
                     identifier,
                     this.getX() - 3,
                     this.getY(),
                     this.width,
                     this.height);
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+            guiGraphics.blitSprite(GuiPipeline.TEXTURED,
                     identifier,
                     this.getX() + 3,
                     this.getY(),
                     this.width,
                     this.height);
         } else {
-            super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+            super.extractContents(guiGraphics);
         }
 
-        if (this.isPowerTooLow && this.isHoveredOrFocused()) {
+        if (this.isPowerTooLow && this.isHighlighted()) {
             InfuserScreen.setIsPowerTooLow(true);
         }
     }

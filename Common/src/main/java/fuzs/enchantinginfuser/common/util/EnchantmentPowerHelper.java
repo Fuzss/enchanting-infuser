@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.enchantment.Enchantment;
 import org.apache.commons.lang3.math.Fraction;
 
@@ -104,7 +103,7 @@ public class EnchantmentPowerHelper {
             scaledPowerForLevel *= 2;
         }
 
-        return Mth.clamp(scaledPowerForLevel, 0, powerLimit);
+        return Math.clamp(scaledPowerForLevel, 0, powerLimit);
     }
 
     /**

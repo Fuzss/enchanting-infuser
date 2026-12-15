@@ -8,15 +8,15 @@ import fuzs.enchantinginfuser.common.network.client.ServerboundEnchantmentLevelM
 import fuzs.enchantinginfuser.common.world.inventory.InfuserMenu;
 import fuzs.puzzleslib.common.api.client.gui.v2.components.AbstractMenuSelectionList;
 import fuzs.puzzleslib.common.api.client.gui.v2.screens.inventory.AbstractWidgetsContainerScreen;
-import fuzs.puzzleslib.common.api.client.gui.v2.tooltip.TooltipBuilder;
+import fuzs.puzzleslib.common.api.client.gui.v3.tooltip.TooltipBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.*;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
@@ -38,6 +38,8 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Random;
@@ -110,7 +112,7 @@ public class InfuserScreen extends AbstractWidgetsContainerScreen<InfuserMenu> i
         this.addRenderableWidget(this.searchBox);
         this.scrollingList = new EnchantmentSelectionList(this.leftPos + 30, this.topPos + 18);
         this.addRenderableWidget(this.scrollingList);
-        this.powerWidget = this.addRenderableOnly(new ItemStackDisplayWidget(this.leftPos + 196,
+        this.powerWidget = new ItemStackDisplayWidget(this.leftPos + 196,
                 this.topPos + 161,
                 this.font,
                 new ItemStack(Items.BOOKSHELF)) {
@@ -137,7 +139,8 @@ public class InfuserScreen extends AbstractWidgetsContainerScreen<InfuserMenu> i
                 this.powerIsTooLowMessage = ComponentUtils.mergeStyles(message,
                         Style.EMPTY.withColor(ChatFormatting.RED));
             }
-        });
+        };
+        this.renderables.add(this.powerWidget);
         this.enchantButton = this.addRenderableWidget(new InfuserEnchantButton(this.leftPos + BUTTONS_OFFSET_X,
                 this.topPos + (this.getMenu().getConfig().allowRepairing.isActive() ? ENCHANT_BUTTON_OFFSET_Y :
                         ENCHANT_ONLY_BUTTON_OFFSET_Y),
@@ -199,16 +202,15 @@ public class InfuserScreen extends AbstractWidgetsContainerScreen<InfuserMenu> i
     private void refreshEnchantingPower(int enchantmentPower) {
         this.powerWidget.setMessage(Component.literal(String.valueOf(enchantmentPower)));
         int enchantmentPowerLimit = this.getMenu().getEnchantmentPowerLimit();
-        TooltipBuilder builder = TooltipBuilder.create()
-                .splitLines(200)
-                .addLines(Component.translatable(EnchantmentTooltipHelper.KEY_CURRENT_ENCHANTING_POWER,
-                        enchantmentPower,
-                        enchantmentPowerLimit).withStyle(ChatFormatting.GREEN));
+        List<Component> tooltipLines = new ArrayList<>();
+        tooltipLines.add(Component.translatable(EnchantmentTooltipHelper.KEY_CURRENT_ENCHANTING_POWER,
+                enchantmentPower,
+                enchantmentPowerLimit).withStyle(ChatFormatting.GREEN));
         if (enchantmentPower < enchantmentPowerLimit) {
-            builder.addLines(Component.translatable(KEY_TOOLTIP_HINT).withStyle(ChatFormatting.GRAY));
+            tooltipLines.add(Component.translatable(KEY_TOOLTIP_HINT).withStyle(ChatFormatting.GRAY));
         }
 
-        builder.build(this.powerWidget);
+        TooltipBuilder.create().splitLines(200).messages(tooltipLines).build(this.powerWidget);
     }
 
     @Override
@@ -248,13 +250,14 @@ public class InfuserScreen extends AbstractWidgetsContainerScreen<InfuserMenu> i
         if (!this.searchBox.isFocused()) {
             if (this.minecraft.options.keyChat.matches(keyEvent)) {
                 this.ignoreTextInput = true;
-                this.searchBox.setFocused(true);
+                this.setFocused(this.searchBox);
                 return true;
             } else {
                 return super.keyPressed(keyEvent);
             }
         } else {
-            boolean flag = this.hoveredSlot != null && this.hoveredSlot.hasItem();
+            SlotWidget hoveredSlot = this.getHoveredSlot();
+            boolean flag = hoveredSlot != null && hoveredSlot.slot().hasItem();
             boolean flag1 = InputConstants.getKey(keyEvent).getNumericKeyValue().isPresent();
             if (flag && flag1 && this.checkHotbarKeyPressed(keyEvent)) {
                 this.ignoreTextInput = true;
@@ -267,8 +270,7 @@ public class InfuserScreen extends AbstractWidgetsContainerScreen<InfuserMenu> i
                     }
                     return true;
                 } else {
-                    return this.searchBox.isFocused() && this.searchBox.isVisible() && !keyEvent.isEscape()
-                            || super.keyPressed(keyEvent);
+                    return super.keyPressed(keyEvent);
                 }
             }
         }
@@ -325,15 +327,15 @@ public class InfuserScreen extends AbstractWidgetsContainerScreen<InfuserMenu> i
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         isPowerTooLow = false;
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
+        guiGraphics.blit(GuiPipeline.TEXTURED,
                 TEXTURE_LOCATION,
                 this.leftPos,
                 this.topPos,
@@ -344,7 +346,7 @@ public class InfuserScreen extends AbstractWidgetsContainerScreen<InfuserMenu> i
                 256,
                 256);
         Slot slot = this.getMenu().getSlot(0);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED,
                 SLOT_SPRITE,
                 this.leftPos + slot.x - 1,
                 this.topPos + slot.y - 1,
@@ -397,11 +399,10 @@ public class InfuserScreen extends AbstractWidgetsContainerScreen<InfuserMenu> i
                         SQUARE_BUTTON_SIZE,
                         component,
                         InfuserScreen.this.font));
-                TooltipBuilder.create(levelBasedEntry.getTooltip(holder))
-                        .splitLines()
-                        .setTooltipPositionerFactory((ClientTooltipPositioner clientTooltipPositioner, AbstractWidget abstractWidget) -> {
-                            return DefaultTooltipPositioner.INSTANCE;
-                        })
+                TooltipBuilder.create()
+                        .messages(levelBasedEntry.getTooltip(holder))
+                        .splitLines(175)
+                        .positioner((bounds, isKeyboard, besideCursor) -> DefaultTooltipPositioner.INSTANCE)
                         .build(stringWidget);
                 this.addRenderableWidget(new LevelBasedOperationButton.Remove(levelBasedEntry,
                         EnchantmentSelectionList.this.getX(),
@@ -439,14 +440,14 @@ public class InfuserScreen extends AbstractWidgetsContainerScreen<InfuserMenu> i
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovering, float partialTick) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+            public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovering) {
+                guiGraphics.blitSprite(GuiPipeline.TEXTURED,
                         this.backgroundSprite,
                         this.getContentX(),
                         this.getContentY(),
                         this.getContentWidth(),
                         this.getContentHeight());
-                super.extractContent(guiGraphics, mouseX, mouseY, hovering, partialTick);
+                super.extractContent(guiGraphics, hovering);
                 if (hovering && this.isPowerTooLow) {
                     InfuserScreen.setIsPowerTooLow(true);
                 }

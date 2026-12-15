@@ -5,13 +5,10 @@ import fuzs.enchantinginfuser.common.world.inventory.InfuserMenu;
 import fuzs.enchantinginfuser.common.world.level.block.InfuserBlock;
 import fuzs.enchantinginfuser.common.world.level.block.InfuserType;
 import fuzs.enchantinginfuser.common.world.level.block.entity.InfuserBlockEntity;
-import fuzs.puzzleslib.common.api.init.v3.registry.RegistryManager;
-import fuzs.puzzleslib.common.api.init.v3.tags.TagFactory;
+import fuzs.puzzleslib.common.api.init.v4.registrar.RegistryManager;
 import net.minecraft.core.Holder;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -39,12 +36,6 @@ public class ModRegistry {
             "infusing",
             InfuserMenu::new,
             InfuserType.STREAM_CODEC);
-
-    static final TagFactory TAGS = TagFactory.make(EnchantingInfuser.MOD_ID);
-    public static final TagKey<Enchantment> IN_ENCHANTING_INFUSER_ENCHANTMENT_TAG = TAGS.registerEnchantmentTag(
-            "in_enchanting_infuser");
-    public static final TagKey<Enchantment> IN_ADVANCED_ENCHANTING_INFUSER_ENCHANTMENT_TAG = TAGS.registerEnchantmentTag(
-            "in_advanced_enchanting_infuser");
 
     public static void bootstrap() {
         // NO-OP

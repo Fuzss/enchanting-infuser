@@ -13,7 +13,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
@@ -60,19 +59,19 @@ public class InfuserEnchantButton extends InfuserMenuButton {
     }
 
     @Override
-    List<FormattedText> getCustomLines(ItemStack itemStack, ItemEnchantments itemEnchantments) {
+    List<Component> getCustomLines(ItemStack itemStack, ItemEnchantments itemEnchantments) {
         ItemEnchantments originalEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(itemStack);
-        List<FormattedText> newLines = new ArrayList<>();
-        List<FormattedText> changedLines = new ArrayList<>();
-        List<FormattedText> unchangedLines = new ArrayList<>();
-        List<FormattedText> removedLines = new ArrayList<>();
+        List<Component> newLines = new ArrayList<>();
+        List<Component> changedLines = new ArrayList<>();
+        List<Component> unchangedLines = new ArrayList<>();
+        List<Component> removedLines = new ArrayList<>();
         this.getEnchantmentLines(itemEnchantments,
                 originalEnchantments,
                 newLines,
                 changedLines,
                 unchangedLines,
                 removedLines);
-        List<FormattedText> tooltipLines = new ArrayList<>();
+        List<Component> tooltipLines = new ArrayList<>();
         tooltipLines.addAll(newLines);
         tooltipLines.addAll(changedLines);
         tooltipLines.addAll(unchangedLines);
@@ -80,7 +79,7 @@ public class InfuserEnchantButton extends InfuserMenuButton {
         return tooltipLines;
     }
 
-    private void getEnchantmentLines(ItemEnchantments itemEnchantments, ItemEnchantments originalEnchantments, List<FormattedText> newLines, List<FormattedText> changedLines, List<FormattedText> unchangedLines, List<FormattedText> removedLines) {
+    private void getEnchantmentLines(ItemEnchantments itemEnchantments, ItemEnchantments originalEnchantments, List<Component> newLines, List<Component> changedLines, List<Component> unchangedLines, List<Component> removedLines) {
         HolderLookup.Provider registries = Minecraft.getInstance().getConnection().registryAccess();
         HolderSet<Enchantment> holderSet = getTagOrEmpty(registries,
                 Registries.ENCHANTMENT,
@@ -108,7 +107,7 @@ public class InfuserEnchantButton extends InfuserMenuButton {
         }
     }
 
-    private void addEnchantmentLine(ItemEnchantments itemEnchantments, ItemEnchantments originalEnchantments, List<FormattedText> newLines, List<FormattedText> changedLines, List<FormattedText> unchangedLines, List<FormattedText> removedLines, Holder<Enchantment> enchantment) {
+    private void addEnchantmentLine(ItemEnchantments itemEnchantments, ItemEnchantments originalEnchantments, List<Component> newLines, List<Component> changedLines, List<Component> unchangedLines, List<Component> removedLines, Holder<Enchantment> enchantment) {
         int oldLevel = originalEnchantments.getLevel(enchantment);
         int newLevel = itemEnchantments.getLevel(enchantment);
         if (newLevel > 0 && oldLevel == 0) {

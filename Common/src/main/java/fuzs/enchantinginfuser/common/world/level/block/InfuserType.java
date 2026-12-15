@@ -3,7 +3,7 @@ package fuzs.enchantinginfuser.common.world.level.block;
 import com.mojang.serialization.Codec;
 import fuzs.enchantinginfuser.common.EnchantingInfuser;
 import fuzs.enchantinginfuser.common.config.ServerConfig;
-import fuzs.enchantinginfuser.common.init.ModRegistry;
+import fuzs.enchantinginfuser.common.init.ModTags;
 import fuzs.puzzleslib.common.api.network.v4.codec.ExtraStreamCodecs;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,7 +17,7 @@ public enum InfuserType implements StringRepresentable {
     NORMAL {
         @Override
         public TagKey<Enchantment> getAvailableEnchantments() {
-            return ModRegistry.IN_ENCHANTING_INFUSER_ENCHANTMENT_TAG;
+            return ModTags.Enchantments.IN_ENCHANTING_INFUSER_ENCHANTMENT_TAG;
         }
 
         @Override
@@ -28,7 +28,7 @@ public enum InfuserType implements StringRepresentable {
     ADVANCED {
         @Override
         public TagKey<Enchantment> getAvailableEnchantments() {
-            return ModRegistry.IN_ADVANCED_ENCHANTING_INFUSER_ENCHANTMENT_TAG;
+            return ModTags.Enchantments.IN_ADVANCED_ENCHANTING_INFUSER_ENCHANTMENT_TAG;
         }
 
         @Override

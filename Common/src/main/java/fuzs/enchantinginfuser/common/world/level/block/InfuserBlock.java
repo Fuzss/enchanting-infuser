@@ -6,7 +6,7 @@ import fuzs.enchantinginfuser.common.init.ModRegistry;
 import fuzs.enchantinginfuser.common.world.item.enchantment.EnchantingBehavior;
 import fuzs.enchantinginfuser.common.world.level.block.entity.InfuserBlockEntity;
 import fuzs.puzzleslib.common.api.block.v1.entity.TickingEntityBlock;
-import fuzs.puzzleslib.common.api.init.v3.registry.ContentRegistrationHelper;
+import fuzs.puzzleslib.common.api.init.v4.ContentRegistrationHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

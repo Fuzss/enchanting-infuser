@@ -85,7 +85,7 @@ public class InfuserMenu extends AbstractContainerMenu implements ContainerListe
         this.enchantSlots = container;
         this.levelAccess = levelAccess;
         this.player = inventory.player;
-        this.addSlot(new Slot(container, 0, 8, this.getConfig().allowRepairing.isActive() ? 23 : 34) {
+        this.addSlot(new Slot(container, 0, 8, this.getConfig().allowRepairing.isActive() ? 23 : 34, Slot.Section.INPUT) {
             @Override
             public int getMaxStackSize() {
                 return 1;
@@ -104,7 +104,7 @@ public class InfuserMenu extends AbstractContainerMenu implements ContainerListe
         }
 
         this.addStandardInventorySlots(inventory, 30, 103);
-        this.addSlot(new Slot(inventory, Inventory.SLOT_OFFHAND, 8, 161) {
+        this.addSlot(new Slot(inventory, Inventory.SLOT_OFFHAND, 8, 161, Slot.Section.EQUIPMENT) {
             @Override
             public void setByPlayer(ItemStack newItemStack, ItemStack oldItemStack) {
                 inventory.player.onEquipItem(EquipmentSlot.OFFHAND, oldItemStack, newItemStack);
@@ -226,7 +226,7 @@ public class InfuserMenu extends AbstractContainerMenu implements ContainerListe
         } else {
             int newEnchantmentLevel = operation.applyAsInt(enchantmentLevel);
             // the new enchantment level exceeds min & max enchantment bounds
-            newEnchantmentLevel = Mth.clamp(newEnchantmentLevel, 0, EnchantingBehavior.get().getMaxLevel(enchantment));
+            newEnchantmentLevel = Math.clamp(newEnchantmentLevel, 0, EnchantingBehavior.get().getMaxLevel(enchantment));
             // the new enchantment level exceeds max possible level for the available enchantment power,
             // based on the current block configuration
             newEnchantmentLevel = Math.min(newEnchantmentLevel, this.getAvailableEnchantmentLevel(enchantment));

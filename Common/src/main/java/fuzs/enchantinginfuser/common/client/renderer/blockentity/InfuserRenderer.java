@@ -91,8 +91,8 @@ public class InfuserRenderer implements BlockEntityRenderer<InfuserBlockEntity, 
         float ff1 = Mth.frac(state.flip + 0.25F) * 1.6F - 0.3F;
         float ff2 = Mth.frac(state.flip + 0.75F) * 1.6F - 0.3F;
         BookModel.State bookState = BookModel.State.forAnimation(state.time,
-                Mth.clamp(ff1, 0.0F, 1.0F),
-                Mth.clamp(ff2, 0.0F, 1.0F),
+                Math.clamp(ff1, 0.0F, 1.0F),
+                Math.clamp(ff2, 0.0F, 1.0F),
                 state.open);
         submitNodeCollector.submitModel(this.bookModel,
                 bookState,
